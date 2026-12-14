@@ -1,0 +1,51 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>ClockBoard</RootNamespace>
+    <AssemblyName>ClockBoard</AssemblyName>
+    <CreateCipx>true</CreateCipx>
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+    <ClassIslandPluginSdkVersion>2.1.0.1</ClassIslandPluginSdkVersion>
+    <!-- 显示版本 2.9.0.0；内部版本 261220 记在产品版本/信息版本里 -->
+    <Version>2.9.0.0</Version>
+    <AssemblyVersion>2.9.0.0</AssemblyVersion>
+    <FileVersion>2.9.0.0</FileVersion>
+    <InformationalVersion>261220</InformationalVersion>
+    <ProductVersion>261220</ProductVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="ClassIsland.PluginSdk" Version="$(ClassIslandPluginSdkVersion)">
+      <ExcludeAssets>runtime; native</ExcludeAssets>
+    </PackageReference>
+    <!-- 农历 / 干支 / 节气：lunar-csharp（MIT），与官方插件同款 -->
+    <PackageReference Include="lunar-csharp" Version="1.7.0" />
+    <!-- 与 ClassIsland 主程序同版本；运行时有主程序加载，故不打包 -->
+    <PackageReference Include="Avalonia" Version="11.3.17">
+      <ExcludeAssets>runtime; native</ExcludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="manifest.yml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="icon.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <!-- 插件页「概览」读这个，缺了会报「无法加载文档」 -->
+    <None Update="README.md">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="preview.gif">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+  <!-- 三套字体嵌进程序集：苹方 → MiSans → OPPO Sans，现场大屏没装也不会掉字 -->
+
+</Project>
+

@@ -1,0 +1,303 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:cis="clr-namespace:ClassIsland.Core;assembly=ClassIsland.Core"
+             xmlns:ci="clr-namespace:ClassIsland.Core.MarkupExtensions;assembly=ClassIsland.Core"
+             xmlns:views="clr-namespace:ClockBoard.Views"
+             x:Class="ClockBoard.Settings.SettingsPage"
+             Background="Transparent">
+
+    <UserControl.Styles>
+        <Style Selector="TextBlock.icon">
+            <Setter Property="FontFamily" Value="{x:Static cis:AppBase.LucideIconsFontFamily}"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="TextBlock.hint">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}"/>
+        </Style>
+        <Style Selector="TextBlock.sectionTitle">
+            <Setter Property="FontSize" Value="17"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}"/>
+        </Style>
+        <Style Selector="CheckBox.subj">
+            <Setter Property="Margin" Value="0,2"/>
+            <Setter Property="MinWidth" Value="140"/>
+            <Setter Property="FontSize" Value="14"/>
+        </Style>
+    </UserControl.Styles>
+
+    <ScrollViewer Padding="0,0,12,0">
+        <StackPanel Spacing="12" Margin="12,8,12,24" HorizontalAlignment="Stretch">
+
+            <StackPanel Spacing="4">
+                <TextBlock Text="大屏看板" FontSize="24" FontWeight="Bold"
+                           Foreground="{DynamicResource TextFillColorPrimaryBrush}"/>
+                <TextBlock Classes="hint"
+                           Text="时间、日期与农历、天气与天气预警、当前课程、下课时间、下课进度。数据全部从 ClassIsland 读取。"/>
+            </StackPanel>
+
+            <!-- 预览：插件介绍页里直接看效果 -->
+            <Border Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1" CornerRadius="4" Padding="14,12">
+                <StackPanel Spacing="10">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <TextBlock Classes="icon" Text="{ci:LI MonitorPlay}" FontSize="17"
+                                       Foreground="{DynamicResource TextFillColorPrimaryBrush}"/>
+                            <TextBlock Classes="sectionTitle" Text="预览"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                            <Button Click="PreviewPlay_Click" Padding="12,5" FontSize="12" Content="播放快闪"/>
+                            <Button Click="PreviewReset_Click" Padding="12,5" FontSize="12" Content="复位"/>
+                        </StackPanel>
+                    </Grid>
+                    <TextBlock Classes="hint"
+                               Text="下面这块就是看板的等比缩小版，改设置时能直接看效果。点「播放快闪」看一遍完整流程。"/>
+                    <Border CornerRadius="4" ClipToBounds="True" Height="240"
+                            Background="#FF000000">
+                        <views:BoardPreview x:Name="PreviewHost"/>
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <!-- 看板控制 -->
+            <Border Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1" CornerRadius="4" Padding="14,12">
+                <StackPanel Spacing="10">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock Classes="icon" Text="{ci:LI MonitorPlay}" FontSize="17"
+                                   Foreground="{DynamicResource TextFillColorPrimaryBrush}"/>
+                        <TextBlock Classes="sectionTitle" Text="看板控制"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button Click="Open_Click" Padding="14,7">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock Classes="icon" Text="{ci:LI Play}" FontSize="15"/>
+                                <TextBlock Text="打开看板"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Click="Minimize_Click" Padding="14,7">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock Classes="icon" Text="{ci:LI Minus}" FontSize="15"/>
+                                <TextBlock Text="最小化"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Click="Close_Click" Padding="14,7">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock Classes="icon" Text="{ci:LI X}" FontSize="15"/>
+                                <TextBlock Text="关闭看板"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Click="Demo_Click" Padding="14,7">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock Classes="icon" Text="{ci:LI Sparkles}" FontSize="15"/>
+                                <TextBlock Text="快闪演示"/>
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                    <TextBlock Classes="hint"
+                               Text="最小化后看板仍在后台运行，点任务栏上的窗口即可恢复全屏。"/>
+                    <CheckBox x:Name="TrayBox" Click="Tray_Click" FontSize="14"
+                              Content="在 ClassIsland 托盘菜单里显示「大屏看板」入口（时钟图标）"/>
+                </StackPanel>
+            </Border>
+
+            <!-- 自动打开 -->
+            <Border Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1" CornerRadius="4" Padding="14,12">
+                <StackPanel Spacing="10">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock Classes="icon" Text="{ci:LI CalendarClock}" FontSize="17"
+                                   Foreground="{DynamicResource TextFillColorPrimaryBrush}"/>
+                        <TextBlock Classes="sectionTitle" Text="自动打开"/>
+                    </StackPanel>
+                    <ToggleSwitch x:Name="AutoOpenSwitch" OnContent="上课科目命中时自动打开"
+                                  OffContent="上课科目命中时自动打开"/>
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <TextBlock Text="命中后延时" VerticalAlignment="Center" FontSize="14"/>
+                        <NumericUpDown x:Name="DelayBox" Minimum="0" Maximum="300" Increment="1"
+                                       FormatString="0" Width="120" Value="5"/>
+                        <TextBlock Text="秒后打开（避开打铃那一下）" VerticalAlignment="Center"
+                                   Classes="hint"/>
+                    </StackPanel>
+                    <TextBlock Classes="hint"
+                               Text="打开后，当 ClassIsland 当前上课的科目在下面打了勾，看板自动出现；那节课结束自动关闭。"/>
+                </StackPanel>
+            </Border>
+
+            <!-- 触发课程 -->
+            <Border Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1" CornerRadius="4" Padding="14,12">
+                <StackPanel Spacing="10">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <TextBlock Classes="icon" Text="{ci:LI ListChecks}" FontSize="17"
+                                       Foreground="{DynamicResource TextFillColorPrimaryBrush}"/>
+                            <TextBlock Classes="sectionTitle" Text="触发课程"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                            <Button Click="Refresh_Click" Padding="10,4" FontSize="12" Content="重新读取课表"/>
+                            <Button Click="All_Click" Padding="10,4" FontSize="12" Content="全选"/>
+                            <Button Click="None_Click" Padding="10,4" FontSize="12" Content="全不选"/>
+                        </StackPanel>
+                    </Grid>
+                    <TextBlock Classes="hint"
+                               Text="下面这些科目直接取自你的 ClassIsland 课表，勾选即触发，不用手打，也不会因为写法不一致匹配不上。"/>
+                    <Border BorderThickness="1" CornerRadius="4" Padding="12,8"
+                            BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                            Background="{DynamicResource ControlFillColorDefaultBrush}">
+                        <ScrollViewer MaxHeight="240" VerticalScrollBarVisibility="Auto">
+                            <WrapPanel x:Name="SubjectPanel" Orientation="Horizontal"/>
+                        </ScrollViewer>
+                    </Border>
+                    <TextBlock x:Name="EmptyHint" Classes="hint" IsVisible="False"
+                               Text="没读到课表科目。确认 ClassIsland 里已建好课表后，点「重新读取课表」。"/>
+                </StackPanel>
+            </Border>
+
+            <!-- 版面位置 -->
+            <Border Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1" CornerRadius="4" Padding="14,12">
+                <StackPanel Spacing="10">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock Classes="icon" Text="{ci:LI MoveVertical}" FontSize="17"
+                                   Foreground="{DynamicResource TextFillColorPrimaryBrush}"/>
+                        <TextBlock Classes="sectionTitle" Text="版面位置"/>
+                    </StackPanel>
+                    <TextBlock Classes="hint"
+                               Text="教室屏幕上半部分被灯光打白时，把这些滑条往正数拖，对应那一块就往下压。单位是屏幕高度的百分比，正数向下、负数向上，看板打开时实时生效。"/>
+
+                    <Grid ColumnDefinitions="64,*,60">
+                        <TextBlock Text="时钟" VerticalAlignment="Center" FontSize="14"/>
+                        <Slider x:Name="ClockSlider" Grid.Column="1" Minimum="-100" Maximum="100"
+                                TickFrequency="1" IsSnapToTickEnabled="True" Value="0"
+                                ValueChanged="Shift_Changed"/>
+                        <TextBlock x:Name="ClockValue" Grid.Column="2" VerticalAlignment="Center"
+                                   HorizontalAlignment="Right" Classes="hint"/>
+                    </Grid>
+
+                    <Grid ColumnDefinitions="64,*,60">
+                        <TextBlock Text="日期" VerticalAlignment="Center" FontSize="14"/>
+                        <Slider x:Name="DateSlider" Grid.Column="1" Minimum="-100" Maximum="100"
+                                TickFrequency="1" IsSnapToTickEnabled="True" Value="0"
+                                ValueChanged="Shift_Changed"/>
+                        <TextBlock x:Name="DateValue" Grid.Column="2" VerticalAlignment="Center"
+                                   HorizontalAlignment="Right" Classes="hint"/>
+                    </Grid>
+
+                    <Grid ColumnDefinitions="64,*,60">
+                        <TextBlock Text="天气" VerticalAlignment="Center" FontSize="14"/>
+                        <Slider x:Name="WeatherSlider" Grid.Column="1" Minimum="-100" Maximum="100"
+                                TickFrequency="1" IsSnapToTickEnabled="True" Value="0"
+                                ValueChanged="Shift_Changed"/>
+                        <TextBlock x:Name="WeatherValue" Grid.Column="2" VerticalAlignment="Center"
+                                   HorizontalAlignment="Right" Classes="hint"/>
+                    </Grid>
+
+                    <Grid ColumnDefinitions="64,*,60">
+                        <TextBlock Text="课程" VerticalAlignment="Center" FontSize="14"/>
+                        <Slider x:Name="CourseSlider" Grid.Column="1" Minimum="-100" Maximum="100"
+                                TickFrequency="1" IsSnapToTickEnabled="True" Value="0"
+                                ValueChanged="Shift_Changed"/>
+                        <TextBlock x:Name="CourseValue" Grid.Column="2" VerticalAlignment="Center"
+                                   HorizontalAlignment="Right" Classes="hint"/>
+                    </Grid>
+
+                    <Grid ColumnDefinitions="64,*,60">
+                        <TextBlock Text="进度条" VerticalAlignment="Center" FontSize="14"/>
+                        <Slider x:Name="BarSlider" Grid.Column="1" Minimum="-100" Maximum="100"
+                                TickFrequency="1" IsSnapToTickEnabled="True" Value="0"
+                                ValueChanged="Shift_Changed"/>
+                        <TextBlock x:Name="BarValue" Grid.Column="2" VerticalAlignment="Center"
+                                   HorizontalAlignment="Right" Classes="hint"/>
+                    </Grid>
+
+                    <Grid ColumnDefinitions="64,*,60">
+                        <TextBlock Text="问候语" VerticalAlignment="Center" FontSize="14"/>
+                        <Slider x:Name="GreetSlider" Grid.Column="1" Minimum="-100" Maximum="100"
+                                TickFrequency="1" IsSnapToTickEnabled="True" Value="0"
+                                ValueChanged="Shift_Changed"/>
+                        <TextBlock x:Name="GreetValue" Grid.Column="2" VerticalAlignment="Center"
+                                   HorizontalAlignment="Right" Classes="hint"/>
+                    </Grid>
+
+                    <Button Click="ResetLayout_Click" Content="全部归零" Padding="12,5"
+                            HorizontalAlignment="Left" FontSize="12"/>
+                </StackPanel>
+            </Border>
+
+            <!-- 字号 -->
+            <Border Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1" CornerRadius="4" Padding="14,12">
+                <StackPanel Spacing="10">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock Classes="icon" Text="{ci:LI Type}" FontSize="17"
+                                   Foreground="{DynamicResource TextFillColorPrimaryBrush}"/>
+                        <TextBlock Classes="sectionTitle" Text="字号"/>
+                    </StackPanel>
+                    <TextBlock Classes="hint"
+                               Text="按屏幕尺寸和观看距离调。单位是像素，改完看板实时生效。"/>
+
+                    <Grid ColumnDefinitions="64,*,60">
+                        <TextBlock Text="日期" VerticalAlignment="Center" FontSize="14"/>
+                        <Slider x:Name="DateFontSlider" Grid.Column="1" Minimum="18" Maximum="64"
+                                TickFrequency="1" IsSnapToTickEnabled="True" Value="34"
+                                ValueChanged="Shift_Changed"/>
+                        <TextBlock x:Name="DateFontValue" Grid.Column="2" VerticalAlignment="Center"
+                                   HorizontalAlignment="Right" Classes="hint"/>
+                    </Grid>
+
+                    <Grid ColumnDefinitions="64,*,60">
+                        <TextBlock Text="天气" VerticalAlignment="Center" FontSize="14"/>
+                        <Slider x:Name="WeatherFontSlider" Grid.Column="1" Minimum="16" Maximum="60"
+                                TickFrequency="1" IsSnapToTickEnabled="True" Value="30"
+                                ValueChanged="Shift_Changed"/>
+                        <TextBlock x:Name="WeatherFontValue" Grid.Column="2" VerticalAlignment="Center"
+                                   HorizontalAlignment="Right" Classes="hint"/>
+                    </Grid>
+
+                    <Grid ColumnDefinitions="64,*,60">
+                        <TextBlock Text="课程" VerticalAlignment="Center" FontSize="14"/>
+                        <Slider x:Name="CourseFontSlider" Grid.Column="1" Minimum="28" Maximum="96"
+                                TickFrequency="1" IsSnapToTickEnabled="True" Value="48"
+                                ValueChanged="Shift_Changed"/>
+                        <TextBlock x:Name="CourseFontValue" Grid.Column="2" VerticalAlignment="Center"
+                                   HorizontalAlignment="Right" Classes="hint"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- 保存 -->
+            <Border Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1" CornerRadius="4" Padding="14,12">
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <Button Click="Save_Click" Padding="16,7" Classes="accent">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <TextBlock Classes="icon" Text="{ci:LI Check}" FontSize="15"/>
+                            <TextBlock Text="保存设置"/>
+                        </StackPanel>
+                    </Button>
+                    <TextBlock x:Name="StatusText" Classes="hint" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Border>
+
+            <StackPanel Spacing="3" Margin="2,4,0,0">
+                <TextBlock Classes="hint" Text="作者：Vesper-Mist"/>
+                <TextBlock Classes="hint" Text="数据来源：ClassIsland"/>
+            </StackPanel>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
+
+

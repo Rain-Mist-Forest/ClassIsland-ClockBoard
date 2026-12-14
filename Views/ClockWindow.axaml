@@ -1,0 +1,241 @@
+﻿<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="ClockBoard.Views.ClockWindow"
+        xmlns:vm="clr-namespace:ClockBoard.ViewModels"
+        xmlns:cis="clr-namespace:ClassIsland.Core;assembly=ClassIsland.Core"
+        xmlns:ci="clr-namespace:ClassIsland.Core.MarkupExtensions;assembly=ClassIsland.Core"
+        x:DataType="vm:ClockViewModel"
+        Title="大屏看板"
+        SystemDecorations="None"
+        WindowState="FullScreen"
+        Topmost="True"
+        CanResize="False"
+        ShowInTaskbar="True"
+        Background="#FF000000"
+        FontFamily="Microsoft YaHei UI, Microsoft YaHei, Segoe UI, sans-serif">
+
+    <Window.Styles>
+        <!-- 右下角按钮：常态有底色和描边，悬停再亮一档 -->
+        <Style Selector="Button.board">
+            <Setter Property="Background" Value="#26FFFFFF"/>
+            <Setter Property="BorderBrush" Value="#38FFFFFF"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Foreground" Value="#FFF2F2F7"/>
+            <Setter Property="FontSize" Value="18"/>
+            <Setter Property="Padding" Value="20,10"/>
+        </Style>
+        <Style Selector="Button.board:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#4DFFFFFF"/>
+            <Setter Property="BorderBrush" Value="#5CFFFFFF"/>
+        </Style>
+        <Style Selector="Button.board:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="#66FFFFFF"/>
+        </Style>
+        <!-- CI 图标字体（Lucide）：字形由 VM 给的码位决定 -->
+        <Style Selector="TextBlock.ciIcon">
+            <Setter Property="FontFamily" Value="{x:Static cis:AppBase.LucideIconsFontFamily}"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <!-- 微软 Fluent 图标字体：天气 / 预警 / 接管通知用 -->
+        <Style Selector="TextBlock.fluentIcon">
+            <Setter Property="FontFamily" Value="{x:Static cis:AppBase.FluentIconsFontFamily}"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+    </Window.Styles>
+
+    <Grid x:Name="BoardRoot" Margin="96,56,96,64" RowDefinitions="Auto,Auto,*,Auto">
+
+        <!-- 地震预警：只在最近 3 分钟内有地震时出现 -->
+        <Border Grid.Row="0" IsVisible="{Binding HasQuake}"
+                Background="#FFB3261E" CornerRadius="10"
+                Padding="20,12" Margin="0,0,0,20">
+            <StackPanel Orientation="Horizontal" Spacing="12">
+                <TextBlock Classes="ciIcon" Text="{ci:LI Activity}" FontSize="26" Foreground="White"/>
+                <TextBlock Text="{Binding QuakeText}" FontSize="22" FontWeight="SemiBold" Foreground="White"/>
+            </StackPanel>
+        </Border>
+
+        <!-- 顶栏：日期 / 农历 在左，天气与预警在右 -->
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto">
+            <StackPanel x:Name="DateHost" Spacing="8">
+                <TextBlock x:Name="DateText" Text="{Binding DateText}" FontSize="34" Foreground="#FFE8E8EA"/>
+                <TextBlock Text="{Binding LunarText}" FontSize="22" Foreground="#FF8E8E93"/>
+            </StackPanel>
+
+            <StackPanel x:Name="WeatherHost" Grid.Column="1" Spacing="8" HorizontalAlignment="Right">
+                <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+                    <TextBlock Classes="fluentIcon" Text="{Binding WeatherGlyph}"
+                               FontSize="28" Foreground="#FFE8E8EA"/>
+                    <TextBlock x:Name="WeatherText" Text="{Binding WeatherText}" FontSize="30" Foreground="#FFE8E8EA"/>
+                </StackPanel>
+                <TextBlock Text="{Binding WeatherSub}" FontSize="19" Foreground="#FF8E8E93"
+                           HorizontalAlignment="Right" IsVisible="{Binding HasSub}"/>
+                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right"
+                            IsVisible="{Binding HasAlert}">
+                    <TextBlock Classes="fluentIcon" Text="{Binding AlertIcon}"
+                               FontSize="20" Foreground="{Binding AlertColor}"/>
+                    <TextBlock Text="{Binding AlertText}" FontSize="19" Foreground="{Binding AlertColor}"/>
+                </StackPanel>
+            </StackPanel>
+        </Grid>
+
+        <!-- 主时钟 -->
+        <!-- 主时钟 + 问候语 -->
+        <StackPanel Grid.Row="2" VerticalAlignment="Center" HorizontalAlignment="Stretch" Spacing="14">
+            <Viewbox x:Name="ClockHost" Stretch="Uniform" StretchDirection="DownOnly"
+                     VerticalAlignment="Center" HorizontalAlignment="Center">
+                <TextBlock x:Name="ClockText" Text="{Binding TimeText}"
+                           FontSize="260" FontWeight="SemiBold"
+                           Foreground="#FFFFFFFF" FontFeatures="tnum"/>
+            </Viewbox>
+            <TextBlock x:Name="GreetHost" Text="{Binding Greeting}" IsVisible="{Binding HasGreeting}"
+                       FontSize="26" Foreground="#FFA1A1A6" HorizontalAlignment="Center"
+                       TextTrimming="CharacterEllipsis"/>
+        </StackPanel>
+
+        <!-- 课程 / 下课时间 / 下课进度（整块宽度在代码里对齐时钟） -->
+        <StackPanel x:Name="CourseBlock" Grid.Row="3" Spacing="18"
+                    HorizontalAlignment="Center" IsVisible="{Binding HasCourse}">
+            <Grid x:Name="CourseHost" ColumnDefinitions="*,Auto">
+                <TextBlock x:Name="CourseText" Text="{Binding CourseText}"
+                           FontSize="48" FontWeight="Medium"
+                           Foreground="#FFFFFFFF"
+                           TextTrimming="CharacterEllipsis"/>
+                <TextBlock Grid.Column="1" Text="{Binding EndText}"
+                           FontSize="24" Foreground="{Binding EndColor}"
+                           VerticalAlignment="Bottom" Margin="24,0,0,4"/>
+            </Grid>
+            <ProgressBar x:Name="BarHost" Minimum="0" Maximum="100"
+                         Value="{Binding ProgressPercent}"
+                         Height="8" CornerRadius="4"
+                         Foreground="{Binding BarColor}"
+                         Background="#22FFFFFF"/>
+        </StackPanel>
+
+        <!-- 左下角：设置按钮 + 看板内微调面板（全屏时不用开 CI 就能调） -->
+        <Button x:Name="GearButton" Grid.Row="0" Grid.RowSpan="4"
+                Click="ToggleSettings_Click"
+                HorizontalAlignment="Left" VerticalAlignment="Bottom"
+                Classes="board" Padding="14,10">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBlock Classes="ciIcon" Text="{ci:LI SlidersHorizontal}" FontSize="18"/>
+                <TextBlock Text="设置" FontSize="16"/>
+            </StackPanel>
+        </Button>
+
+        <Border x:Name="SettingsPanel" Grid.Row="0" Grid.RowSpan="4"
+                IsVisible="False"
+                HorizontalAlignment="Left" VerticalAlignment="Bottom"
+                Margin="0,0,0,60" Width="400"
+                Background="#E6141416" BorderBrush="#33FFFFFF" BorderThickness="1"
+                CornerRadius="12" Padding="20,16">
+            <StackPanel Spacing="12">
+                <TextBlock Text="版面微调" FontSize="17" FontWeight="SemiBold" Foreground="#FFFFFFFF"/>
+                <TextBlock Text="拖动后立刻生效；关掉这个面板会自动保存。"
+                           FontSize="12" Foreground="#FF8E8E93" TextWrapping="Wrap"/>
+
+                <Grid ColumnDefinitions="52,*,52">
+                    <TextBlock Text="时钟" FontSize="14" Foreground="#FFE8E8EA" VerticalAlignment="Center"/>
+                    <Slider x:Name="LClock" Grid.Column="1" Minimum="-100" Maximum="100"
+                            TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="Layout_Changed"/>
+                    <TextBlock x:Name="LClockV" Grid.Column="2" FontSize="13" Foreground="#FF8E8E93"
+                               VerticalAlignment="Center" HorizontalAlignment="Right"/>
+                </Grid>
+
+                <Grid ColumnDefinitions="52,*,52">
+                    <TextBlock Text="日期" FontSize="14" Foreground="#FFE8E8EA" VerticalAlignment="Center"/>
+                    <Slider x:Name="LDate" Grid.Column="1" Minimum="-100" Maximum="100"
+                            TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="Layout_Changed"/>
+                    <TextBlock x:Name="LDateV" Grid.Column="2" FontSize="13" Foreground="#FF8E8E93"
+                               VerticalAlignment="Center" HorizontalAlignment="Right"/>
+                </Grid>
+
+                <Grid ColumnDefinitions="52,*,52">
+                    <TextBlock Text="天气" FontSize="14" Foreground="#FFE8E8EA" VerticalAlignment="Center"/>
+                    <Slider x:Name="LWeather" Grid.Column="1" Minimum="-100" Maximum="100"
+                            TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="Layout_Changed"/>
+                    <TextBlock x:Name="LWeatherV" Grid.Column="2" FontSize="13" Foreground="#FF8E8E93"
+                               VerticalAlignment="Center" HorizontalAlignment="Right"/>
+                </Grid>
+
+                <Grid ColumnDefinitions="52,*,52">
+                    <TextBlock Text="课程" FontSize="14" Foreground="#FFE8E8EA" VerticalAlignment="Center"/>
+                    <Slider x:Name="LCourse" Grid.Column="1" Minimum="-100" Maximum="100"
+                            TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="Layout_Changed"/>
+                    <TextBlock x:Name="LCourseV" Grid.Column="2" FontSize="13" Foreground="#FF8E8E93"
+                               VerticalAlignment="Center" HorizontalAlignment="Right"/>
+                </Grid>
+
+                <Grid ColumnDefinitions="52,*,52">
+                    <TextBlock Text="进度条" FontSize="14" Foreground="#FFE8E8EA" VerticalAlignment="Center"/>
+                    <Slider x:Name="LBar" Grid.Column="1" Minimum="-100" Maximum="100"
+                            TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="Layout_Changed"/>
+                    <TextBlock x:Name="LBarV" Grid.Column="2" FontSize="13" Foreground="#FF8E8E93"
+                               VerticalAlignment="Center" HorizontalAlignment="Right"/>
+                </Grid>
+
+                <Grid ColumnDefinitions="52,*,52">
+                    <TextBlock Text="问候语" FontSize="14" Foreground="#FFE8E8EA" VerticalAlignment="Center"/>
+                    <Slider x:Name="LGreet" Grid.Column="1" Minimum="-100" Maximum="100"
+                            TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="Layout_Changed"/>
+                    <TextBlock x:Name="LGreetV" Grid.Column="2" FontSize="13" Foreground="#FF8E8E93"
+                               VerticalAlignment="Center" HorizontalAlignment="Right"/>
+                </Grid>
+
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                    <Button x:Name="ResetBtn" Click="LayoutReset_Click" Content="全部归零"
+                            Classes="board" Padding="14,7" FontSize="14"/>
+                    <Button Click="ToggleSettings_Click" Content="收起" Classes="board" Padding="14,7" FontSize="14"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- 右下角：最小化 / 退出 -->
+        <StackPanel Grid.Row="0" Grid.RowSpan="4"
+                    Orientation="Horizontal" Spacing="10"
+                    HorizontalAlignment="Right" VerticalAlignment="Bottom">
+            <Button Classes="board" Content="最小化" Click="Min_Click"/>
+            <Button Classes="board" Content="退出" Click="Close_Click"/>
+        </StackPanel>
+        <!-- 全屏通知接管：预警 / 地震时铺满整块屏，主题色底 + 黑字 -->
+        <Border x:Name="Takeover" Grid.Row="0" Grid.RowSpan="4"
+                IsVisible="False" Background="#FFB0E6FF">
+            <Border.Transitions>
+                <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.45"/>
+                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.5"/>
+                </Transitions>
+            </Border.Transitions>
+            <StackPanel x:Name="TkStack" VerticalAlignment="Center" HorizontalAlignment="Center"
+                        Spacing="44" MaxWidth="1500" Margin="80">
+                <!-- 灵动岛同款：深色药丸里放图标 + 短标题 -->
+                <Border x:Name="TkPill" HorizontalAlignment="Center" Background="#0A0A0B"
+                        CornerRadius="999" Padding="38,20">
+                    <StackPanel Orientation="Horizontal" Spacing="18">
+                        <TextBlock x:Name="TkIcon" Classes="fluentIcon" FontSize="36" Foreground="White"/>
+                        <TextBlock x:Name="TkTitle" FontSize="36" FontWeight="SemiBold" Foreground="White"/>
+                    </StackPanel>
+                </Border>
+                <TextBlock x:Name="TkDetail" FontSize="30" Foreground="#0A0A0B"
+                           TextWrapping="Wrap" TextAlignment="Center" MaxWidth="1420"
+                           MaxHeight="470" IsVisible="False" Opacity="0">
+                    <TextBlock.Transitions>
+                        <Transitions>
+                            <DoubleTransition Property="Opacity" Duration="0:0:0.5"/>
+                        </Transitions>
+                    </TextBlock.Transitions>
+                </TextBlock>
+
+                <!-- 地震：一次给全，不藏内容 -->
+                <TextBlock x:Name="TkStats" IsVisible="False" FontSize="32" FontWeight="SemiBold"
+                           Foreground="#FFFFFFFF" HorizontalAlignment="Center"/>
+                <TextBlock x:Name="TkCount" IsVisible="False" FontSize="52" FontWeight="SemiBold"
+                           Foreground="#FFFFFFFF" HorizontalAlignment="Center"/>
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>
+
+
+

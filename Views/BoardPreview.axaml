@@ -1,0 +1,62 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:cis="clr-namespace:ClassIsland.Core;assembly=ClassIsland.Core"
+             x:Class="ClockBoard.Views.BoardPreview"
+             Background="#FF000000" ClipToBounds="True"
+             FontFamily="Microsoft YaHei UI, Microsoft YaHei">
+
+    <UserControl.Styles>
+        <Style Selector="TextBlock.fi">
+            <Setter Property="FontFamily" Value="{x:Static cis:AppBase.FluentIconsFontFamily}"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+    </UserControl.Styles>
+
+    <!-- 等比缩放的整块看板：内部按 1920×1080 布局，外面 Viewbox 缩小 -->
+    <Viewbox Stretch="Uniform" StretchDirection="Both">
+        <Grid Width="1920" Height="1080" Margin="0" Background="#FF000000">
+            <Grid Margin="96,56,96,64" RowDefinitions="Auto,*,Auto">
+
+                <Grid Row="0" ColumnDefinitions="*,Auto">
+                    <StackPanel Spacing="8">
+                        <TextBlock x:Name="DateText" FontSize="34" Foreground="#FFE8E8EA"/>
+                        <TextBlock x:Name="LunarText" FontSize="22" Foreground="#FF8E8E93"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Spacing="8" HorizontalAlignment="Right">
+                        <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+                            <TextBlock x:Name="WeatherIcon" Classes="fi" FontSize="30" Foreground="#FFE8E8EA"/>
+                            <TextBlock x:Name="WeatherText" FontSize="30" Foreground="#FFE8E8EA"/>
+                        </StackPanel>
+                        <TextBlock x:Name="WeatherSub" FontSize="19" Foreground="#FF8E8E93"
+                                   HorizontalAlignment="Right" IsVisible="False"/>
+                        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right"
+                                    x:Name="AlertRow" IsVisible="False">
+                            <TextBlock x:Name="AlertIcon" Classes="fi" FontSize="20"/>
+                            <TextBlock x:Name="AlertText" FontSize="19"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+
+                <StackPanel Grid.Row="1" VerticalAlignment="Center" Spacing="14">
+                    <TextBlock x:Name="ClockText" FontSize="250" FontWeight="SemiBold"
+                               Foreground="#FFFFFFFF" HorizontalAlignment="Center"/>
+                    <TextBlock x:Name="GreetText" FontSize="26" Foreground="#FFA1A1A6"
+                               HorizontalAlignment="Center"/>
+                </StackPanel>
+
+                <StackPanel Grid.Row="2" Spacing="18" Width="1360" HorizontalAlignment="Center">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock x:Name="CourseText" FontSize="48" FontWeight="Medium" Foreground="#FFFFFFFF"/>
+                        <TextBlock x:Name="EndText" Grid.Column="1" FontSize="24" Foreground="#FF8E8E93"
+                                   VerticalAlignment="Bottom" Margin="24,0,0,4"/>
+                    </Grid>
+                    <ProgressBar x:Name="Bar" Minimum="0" Maximum="100" Height="8" CornerRadius="4"
+                                 Foreground="#FF0A84FF" Background="#22FFFFFF"/>
+                </StackPanel>
+            </Grid>
+        </Grid>
+    </Viewbox>
+</UserControl>
+
+
