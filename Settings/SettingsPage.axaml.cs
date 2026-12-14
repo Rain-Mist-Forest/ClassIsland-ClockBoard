@@ -7,7 +7,7 @@ using ClassIsland.Core.Enums.SettingsWindow;
 
 namespace ClockBoard.Settings;
 
-[SettingsPageInfo("com.dsh.clockboard.settings", "大屏看板", SettingsPageCategory.External)]
+[SettingsPageInfo("com.vespermist.clockboard.settings", "大屏看板", SettingsPageCategory.External)]
 public partial class SettingsPage : SettingsPageBase
 {
     private bool _ready;
